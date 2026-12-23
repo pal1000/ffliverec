@@ -15,12 +15,14 @@
 @if /I "%%b"=="#EXTINF" set proxies[!tracks!]=""
 @if /I "%%b"=="#EXTINF" set headers[!tracks!]=""
 @if /I "%%b"=="#EXTINF" set label[!tracks!]=!tracks!.%%d
-@if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-referer" set referer[!tracks!]="%%~d"
 @if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-referrer" set referer[!tracks!]="%%~d"
-@if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-user-agent" set UA[!tracks!]="%%~d"
+@if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-referer" set referer[!tracks!]="%%~d"
 @if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-ua" set UA[!tracks!]="%%~d"
+@if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-user-agent" set UA[!tracks!]="%%~d"
 @if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-header" set headers[!tracks!]="%%~d"
+@if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-headers" set headers[!tracks!]="%%~d"
 @if /I "%%b"=="#HTTP_PROXY" set proxies[!tracks!]=%%c:%%d
+@if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-proxy" set proxies[!tracks!]="%%~d"
 @if NOT "!line:~0,1!"=="#" if NOT "!line:~0,1!"==";" set MRL[!tracks!]="%%~a"
 )
 @IF %tracks% GTR 0 for /L %%a IN (1,1,%tracks%) DO @IF NOT !MRL[%%a]!=="" echo !label[%%a]!
@@ -32,8 +34,16 @@
 @echo.
 @set /p normalplaybackspeed=Use normal playback speed (y/n):
 @echo.
-@set /p multifile=Create new file everytime recording restarts (y/n):
+@set "multifile="
+@IF EXIST multifile.ini IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" for /f delims^= %%a IN ('type multifile.ini') DO @for /f %%b IN ('echo !MRL[%track%]! ^| find "%%a" 2^>nul') DO @(
+@echo Switching to multifile mode per configuration rule %%a in mutifile.ini...
+@set multifile=y
+@pause
+)
+@IF NOT DEFINED multifile set /p multifile=Create new file everytime recording restarts (y/n):
 @IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" IF NOT !proxies[%track%]!=="" set HTTP_PROXY=!proxies[%track%]!
 @IF EXIST "%~dp0config.cmd" call "%~dp0config.cmd"
 @IF NOT DEFINED outputfolder set outputfolder=%USERPROFILE%\Videos
-@IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" start record.cmd !MRL[%track%]! "%~dp0..\pal1000.github.io\videos\%~n1%sufix%.ts" !referer[%track%]! !UA[%track%]! !headers[%tracks%]!
+@rem Single file duration must not exceed 26h30m or else duration metadata becomes corrupt.
+@IF NOT DEFINED limitfrg set limitfrg=-t 94800
+@IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" start record.cmd !MRL[%track%]! "%~dp0..\pal1000.github.io\videos\%~n1%sufix%.ts" !referer[%track%]! !UA[%track%]! !headers[%track%]!

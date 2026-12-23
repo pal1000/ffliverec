@@ -1,3 +1,7 @@
+@setlocal ENABLEDELAYEDEXPANSION
+@set CRLF=^
+
+
 @cd "%~dp0"
 @set TITLE="%~1"
 @IF /I NOT "%multifile%"=="y" TITLE %TITLE% -^> "%~2" 2>nul
@@ -6,9 +10,7 @@
 @IF /I "%multifile%"=="y" set c=%c% -y
 @if not "%~3"=="" set c=%c% -referer "%~3"
 @if not "%~4"=="" set c=%c% -user_agent "%~4"
-@set "headers="
-@if not "%~5"=="" set headers=%~5
-@if defined headers set c=%c% %headers:'="%
+@if not "%~5"=="" set c=%c% -headers "%~5"
 @set c=%c% -i "%~1"
 
 :trystream
@@ -37,19 +39,21 @@ for /f tokens^=1^,3^ delims^=^,^  %%b IN ("%%a") DO @IF /I "%%b"=="input" if not
 @echo ---------------------
 @set codecs=-c copy -f mpegts
 @if /I %format%==matroska set codecs=-c copy -f matroska
-@echo %c% %codecs% - ^> nul
+@echo %c% %codecs% %limitfrg% - ^> nul
 @echo.
 @IF /I NOT "%multifile%"=="y" call loop.cmd %c% -loglevel warning %codecs% -f mpegts - | @call splitrec.cmd "%~2"
 @IF /I NOT "%multifile%"=="y" exit /B
 @if EXIST "%~dpn2\" RD /S /Q "%~dpn2"
 @MD "%~dpn2"
 @cd "%~dpn2"
-@set frg=0
+@set "frg="
 
 :rec_f
-@TITLE %TITLE% -^> "%~dpn2\%frg%.ts" 2>nul
-@echo %frg%.ts > lock
-@IF NOT DEFINED limitfrg set limitfrg=-t 94800
-@%c% %codecs% %limitfrg% %frg%.ts
-@for %%a in (%frg%.ts) do @IF %%~za GTR 0 set /a frg+=1
+@TITLE %TITLE% -^> "%~dpn2\_%~n2%frg%.ts" 2>nul
+@echo _%~n2%frg%.ts > lock
+@%c% %codecs% %limitfrg% _%~n2%frg%.ts
+@for %%a in (_%~n2%frg%.ts) do @IF %%~za GTR 0 (
+@IF NOT DEFINED frg set frg=-1
+@set /a frg+=1
+)
 @GOTO rec_f
