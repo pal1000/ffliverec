@@ -51,10 +51,6 @@ for /f tokens^=1^,3^ delims^=^,^  %%b IN ("%%a") DO @IF /I "%%b"=="input" if not
 :rec_f
 @TITLE %TITLE% -^> "%~dpn2\_%~n2%frg%.ts" 2>nul
 @echo _%~n2%frg%.ts > lock
-@echo.
-@echo -------------------------------------------------------------------------
-@echo %c% %codecs% %limitfrg% "%~dpn2\_%~n2%frg%.ts"
-@echo -------------------------------------------------------------------------
 @%c% %codecs% %limitfrg% _%~n2%frg%.ts
 @for %%a in (_%~n2%frg%.ts) do @IF %%~za GTR 0 (
 @IF NOT DEFINED frg set frg=-1
