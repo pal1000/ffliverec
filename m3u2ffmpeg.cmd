@@ -41,9 +41,8 @@
 @pause
 )
 @IF NOT DEFINED multifile set /p multifile=Create new file everytime recording restarts (y/n):
-@IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" IF NOT !proxies[%track%]!=="" set HTTP_PROXY=!proxies[%track%]!
 @IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" IF EXIST "%~dp0config.cmd" call "%~dp0config.cmd"
 @IF NOT DEFINED outputfolder set outputfolder=%USERPROFILE%\Videos
 @rem Single file duration must not exceed 26h30m or else duration metadata becomes corrupt.
 @IF NOT DEFINED limitfrg set limitfrg=-t 94800
-@IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" start record.cmd !MRL[%track%]! "%outputfolder%\%~n1%sufix%.ts" !referer[%track%]! !UA[%track%]! !headers[%track%]!
+@IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" start record.cmd !MRL[%track%]! "%outputfolder%\%~n1%sufix%.ts" !referer[%track%]! !UA[%track%]! !headers[%track%]! !proxies[%track%]!
