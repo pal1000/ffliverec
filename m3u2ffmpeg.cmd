@@ -12,8 +12,9 @@
 @if /I "%%b"=="#EXTINF" set referer[!tracks!]=""
 @if /I "%%b"=="#EXTINF" set UA[!tracks!]=""
 @if /I "%%b"=="#EXTINF" set MRL[!tracks!]=""
-@if /I "%%b"=="#EXTINF" set proxies[!tracks!]=""
 @if /I "%%b"=="#EXTINF" set headers[!tracks!]=""
+@if /I "%%b"=="#EXTINF" set proxies[!tracks!]=""
+@if /I "%%b"=="#EXTINF" set cookies[!tracks!]=""
 @if /I "%%b"=="#EXTINF" set label[!tracks!]=!tracks!.%%d
 @if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-referrer" set referer[!tracks!]="%%~d"
 @if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-referer" set referer[!tracks!]="%%~d"
@@ -23,6 +24,7 @@
 @if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-headers" set headers[!tracks!]="%%~d"
 @if /I "%%b"=="#HTTP_PROXY" set proxies[!tracks!]=%%c:%%d
 @if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-proxy" set proxies[!tracks!]="%%~d"
+@if /I "%%b"=="#EXTVLCOPT" if /I "%%c"=="http-cookies" set cookies[!tracks!]="%%~d"
 @if NOT "!line:~0,1!"=="#" if NOT "!line:~0,1!"==";" set MRL[!tracks!]="%%~a"
 )
 @IF %tracks% GTR 0 for /L %%a IN (1,1,%tracks%) DO @IF NOT !MRL[%%a]!=="" echo !label[%%a]!
@@ -45,4 +47,4 @@
 @IF NOT DEFINED outputfolder set outputfolder=%USERPROFILE%\Videos
 @rem Single file duration must not exceed 26h30m or else duration metadata becomes corrupt.
 @IF NOT DEFINED limitfrg set limitfrg=-t 94800
-@IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" start record.cmd !MRL[%track%]! "%outputfolder%\%~n1%sufix%.ts" !referer[%track%]! !UA[%track%]! !headers[%track%]! !proxies[%track%]!
+@IF %track% GTR 0 IF %track% LEQ %tracks% IF NOT !MRL[%track%]!=="" start record.cmd !MRL[%track%]! "%outputfolder%\%~n1%sufix%.ts" !referer[%track%]! !UA[%track%]! !headers[%track%]! !proxies[%track%]! !cookies[%track%]!

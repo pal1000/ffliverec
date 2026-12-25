@@ -12,6 +12,7 @@
 @if not "%~4"=="" set c=%c% -user_agent "%~4"
 @if not "%~5"=="" set c=%c% -headers "%~5"
 @if not "%~6"=="" set c=%c% -http_proxy "%~6"
+@if not "%~7"=="" set c=%c% -cookies "%~7"
 @set c=%c% -i "%~1"
 
 :trystream
